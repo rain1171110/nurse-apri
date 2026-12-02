@@ -200,9 +200,9 @@ app.post<{}, {}, CreateRecordBody>(
     try {
       const result = createRecordSchema.safeParse(req.body);
       if (!result.success) {
+        console.error("Validation error", result.error.flatten());
         res.status(400).json({
           error: "Invalid record data / 無効な看護記録データ",
-          details: result.error.flatten(),
         });
         return;
       }

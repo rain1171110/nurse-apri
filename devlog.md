@@ -9,6 +9,8 @@
 
 ## 日付別ログ
 
+- [devlog/2026-12-10.md](devlog/2026-12-10.md)
+- [devlog/2026-12-09.md](devlog/2026-12-09.md)
 - [devlog/2026-09-03.md](devlog/2026-09-03.md)
 - [devlog/2026-09-02.md](devlog/2026-09-02.md)
 - [devlog/2026-09-01.md](devlog/2026-09-01.md)

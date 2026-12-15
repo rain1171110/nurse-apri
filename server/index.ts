@@ -16,6 +16,7 @@ import {
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import { requireAuth } from "./auth.js";
+import { Prisma } from "./generated/prisma/client.js";
 
 export const app = express();
 const PORT = process.env.PORT || 3001;
@@ -136,6 +137,49 @@ app.get("/api/patients", requireAuth, async (req, res) => {
     res.status(500).json({
       error: "Failed to read patients / 患者情報の読み込みに失敗しました",
     });
+  }
+});
+
+app.get("/api/patients/search", requireAuth, async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    // クエリパラメータから検索条件を取得
+    const name = req.query.name as string | undefined;
+    const room = req.query.room as string | undefined;
+    const page = parseInt(req.query.page as string) || 1;
+
+    // ページネーション計算
+    const pageSize = 10;
+    const skip = (page - 1) * pageSize;
+
+    //Prisma クエリ
+    const orConditions: Prisma.PatientWhereInput[] = [];
+
+    if (name) {
+      orConditions.push({ name: { contains: name } });
+    }
+    if (room) {
+      orConditions.push({ room: Number(room) });
+    }
+
+    const patients = await prisma.patient.findMany({
+      where: {
+        userId,
+        ...(orConditions.length > 0 ? { OR: orConditions } : {}),
+      },
+      skip,
+      take: pageSize,
+    });
+    res.json(patients);
+  } catch (error) {
+    console.error("GET /api/patients/search error:", error);
+    res.status(500).json({ error: "検索に失敗しました" });
   }
 });
 

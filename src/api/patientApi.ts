@@ -51,3 +51,32 @@ export const deletePatientApi = async (id: string): Promise<{ id: string }> => {
   const data: { id: string } = await response.json();
   return data;
 };
+
+
+export const searchPatientsApi = async (
+  name?: string,
+  room?: string,
+  page: number = 1,
+): Promise<Patient[]> => {
+  const params = new URLSearchParams();
+
+  if (name) {
+    params.append("name", name);
+  }
+  if (room) {
+    params.append("room", room);
+  }
+  params.append("page", String(page));
+
+  const response = await fetch(
+    `${API_BASE}/patients/search?${params.toString()}`,
+    {
+      credentials: "include",
+    },
+  );
+  if (!response.ok) {
+    await throwApiError(response);
+  }
+  const data: Patient[] = await response.json();
+  return data;
+};

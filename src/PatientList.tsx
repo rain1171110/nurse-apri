@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import type { Patient } from "./types";
 import type { FieldErrors } from "react-hook-form";
 import type { PatientInput } from "./schema";
+import { searchPatientsApi } from "./api/patientApi";
 
 type PatientListProps = {
   patients: Patient[];
@@ -22,6 +23,9 @@ export default function PatientList({
 }: PatientListProps) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [searchResults, setSearchResults] = useState<Patient[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
   const navigate = useNavigate();
 
@@ -35,11 +39,20 @@ export default function PatientList({
     return savedPatient;
   };
 
-  const filteredPatients = patients.filter(
-    (patient) =>
-      patient.name.includes(searchText) ||
-      String(patient.room).includes(searchText),
-  );
+  const displayPatients = hasSearched ? searchResults : patients;
+  const handleSearch = async (name: string) => {
+    setIsSearching(true);
+    setHasSearched(true);
+    try {
+      const results = await searchPatientsApi(name, undefined, 1);
+      setSearchResults(results);
+    } catch (error) {
+      console.error("検索に失敗しました", error);
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   return (
     <div className="container">
@@ -72,11 +85,22 @@ export default function PatientList({
             aria-label="患者検索"
             placeholder="氏名・部屋番号で検索"
             value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
+            onChange={(event) => {
+              setSearchText(event.target.value);
+              if (event.target.value.trim()) {
+                handleSearch(event?.target.value);
+              } else {
+                setHasSearched(false);
+                setSearchResults([]);
+              }
+            }}
           />
           <div className="item-list">
-            {filteredPatients.length === 0 && <p>該当する患者がいません</p>}
-            {filteredPatients.map((patient) => (
+            {isSearching && <p>検索中…</p>}
+            {!isSearching && displayPatients.length === 0 && (
+              <p>該当する患者がいません</p>
+            )}
+            {displayPatients.map((patient) => (
               <div
                 className="card"
                 key={patient.id}

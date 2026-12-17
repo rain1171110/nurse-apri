@@ -23,6 +23,7 @@ export default function PatientList({
 }: PatientListProps) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [searchRoomText, setSearchRoomText] = useState("");
   const [searchResults, setSearchResults] = useState<Patient[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -40,11 +41,11 @@ export default function PatientList({
   };
 
   const displayPatients = hasSearched ? searchResults : patients;
-  const handleSearch = async (name: string) => {
+  const handleSearch = async (name: string, room: number) => {
     setIsSearching(true);
     setHasSearched(true);
     try {
-      const results = await searchPatientsApi(name, undefined, 1);
+      const results = await searchPatientsApi(name, room, 1);
       setSearchResults(results);
     } catch (error) {
       console.error("検索に失敗しました", error);
@@ -83,12 +84,27 @@ export default function PatientList({
           <input
             type="text"
             aria-label="患者検索"
-            placeholder="氏名・部屋番号で検索"
+            placeholder="氏名で検索"
             value={searchText}
             onChange={(event) => {
               setSearchText(event.target.value);
               if (event.target.value.trim()) {
-                handleSearch(event?.target.value);
+                handleSearch(event.target.value, Number(searchRoomText));
+              } else {
+                setHasSearched(false);
+                setSearchResults([]);
+              }
+            }}
+          />
+          <input
+            type="text"
+            aria-label="患者検索"
+            placeholder="部屋番号で検索"
+            value={searchRoomText}
+            onChange={(event) => {
+              setSearchRoomText(event.target.value);
+              if (event.target.value.trim()) {
+                handleSearch(searchText, Number(event.target.value));
               } else {
                 setHasSearched(false);
                 setSearchResults([]);

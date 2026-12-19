@@ -159,19 +159,19 @@ app.get("/api/patients/search", requireAuth, async (req, res) => {
     const skip = (page - 1) * pageSize;
 
     //Prisma クエリ
-    const orConditions: Prisma.PatientWhereInput[] = [];
+    const andConditions: Prisma.PatientWhereInput[] = [];
 
     if (name) {
-      orConditions.push({ name: { contains: name } });
+      andConditions.push({ name: { contains: name } });
     }
     if (room) {
-      orConditions.push({ room: Number(room) });
+      andConditions.push({ room: Number(room) });
     }
 
     const patients = await prisma.patient.findMany({
       where: {
         userId,
-        ...(orConditions.length > 0 ? { OR: orConditions } : {}),
+        ...(andConditions.length > 0 ? { AND: andConditions } : {}),
       },
       skip,
       take: pageSize,

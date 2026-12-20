@@ -7,6 +7,7 @@ import type { Patient } from "./types";
 import type { FieldErrors } from "react-hook-form";
 import type { PatientInput } from "./schema";
 import { searchPatientsApi } from "./api/patientApi";
+import { getErrorMessage } from "./api/apiError";
 
 type PatientListProps = {
   patients: Patient[];
@@ -27,6 +28,7 @@ export default function PatientList({
   const [searchResults, setSearchResults] = useState<Patient[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState("");
 
   const navigate = useNavigate();
 
@@ -44,11 +46,12 @@ export default function PatientList({
   const handleSearch = async (name: string, room: number) => {
     setIsSearching(true);
     setHasSearched(true);
+    setSearchError("");
     try {
       const results = await searchPatientsApi(name, room, 1);
       setSearchResults(results);
     } catch (error) {
-      console.error("検索に失敗しました", error);
+      setSearchError(getErrorMessage(error, "検索に失敗しました"));
       setSearchResults([]);
     } finally {
       setIsSearching(false);
@@ -114,7 +117,13 @@ export default function PatientList({
           <div className="item-list">
             {isSearching && <p>検索中…</p>}
             {!isSearching && displayPatients.length === 0 && (
-              <p>該当する患者がいません</p>
+              <>
+                {searchError ? (
+                  <div className="error">{searchError}</div>
+                ) : (
+                  <p>該当する患者がいません</p>
+                )}
+              </>
             )}
             {displayPatients.map((patient) => (
               <div

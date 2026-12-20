@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getErrorMessage } from "./api/apiError";
 
 type DeleteButtonProps = {
   onDelete: () => Promise<void>;
@@ -10,6 +11,7 @@ export default function DeleteButton({
   alertMessage,
 }: DeleteButtonProps) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   const handleDelete = async (): Promise<void> => {
     const ok = window.confirm(alertMessage);
@@ -18,20 +20,25 @@ export default function DeleteButton({
     setIsDeleting(true);
     try {
       await onDelete();
+      setApiError("");
     } catch (error) {
-      alert("削除に失敗しました");
+      console.error("削除に失敗しました", error);
+      setApiError(getErrorMessage(error, "削除に失敗しました"));
     } finally {
       setIsDeleting(false);
     }
   };
   return (
-    <button
-      type="button"
-      className="btn-danger"
-      onClick={handleDelete}
-      disabled={isDeleting}
-    >
-      {isDeleting ? "削除中…" : "削除"}
-    </button>
+    <>
+      <button
+        type="button"
+        className="btn-danger"
+        onClick={handleDelete}
+        disabled={isDeleting}
+      >
+        {isDeleting ? "削除中…" : "削除"}
+      </button>
+      {apiError && <div className="error">{apiError}</div>}
+    </>
   );
 }

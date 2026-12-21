@@ -196,7 +196,6 @@ app.post<{}, {}, CreatePatientBody>(
         return;
       }
       const result = createPatientSchema.safeParse(req.body);
-
       if (!result.success) {
         res.status(400).json({
           error: "Invalid patient data / 無効な患者データ",
@@ -583,7 +582,7 @@ app.post<{}, {}, LoginBody>(
       res.cookie("token", token, {
         secure: process.env.NODE_ENV === "production",
         httpOnly: true,
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+        sameSite: "lax",
       });
       res.json({
         success: true,
@@ -603,7 +602,7 @@ app.post("/api/auth/logout", (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    sameSite: "lax",
   });
   res.status(200).json({
     message: "ログアウト成功",

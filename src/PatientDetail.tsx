@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { makePatientSchemaPartial, runPatientValidationCases } from "./schema";
+import { makePatientSchemaPartial } from "./schema";
 import type { PatientInput, PatientOutput } from "./schema";
 
 import { TextField } from "@mui/material";
@@ -66,12 +66,6 @@ export default function PatientDetail({ onErrorsChange }: PatientDetailProps) {
     if (!patient) return;
     reset(defaultValues);
   }, [defaultValues, reset]);
-
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    const results = runPatientValidationCases();
-    // console.table(results);
-  }, []);
 
   if (!patient) {
     return <div>患者が見つかりません</div>;

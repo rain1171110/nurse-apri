@@ -182,47 +182,6 @@ export const createPatientValidationCases = (): PatientValidationCase[] => [
   },
 ];
 
-type PatientValidationResult = {
-  id: string;
-  label: string;
-  expected: "valid" | "invalid";
-  actual: "valid" | "invalid";
-  ok: boolean;
-  firstErrorPath: string;
-  firstErrorMessage: string;
-};
-
-export const runPatientValidationCases = (): PatientValidationResult[] => {
-  return createPatientValidationCases().map((testCase) => {
-    const schema = makePatientSchemaPartial(testCase.usedRooms);
-    const result = schema.safeParse(testCase.input);
-
-    const firstIssue = result.success ? undefined : result.error.issues[0];
-    const firstPath = (firstIssue?.path ?? []).join(".");
-    const firstMessage = firstIssue?.message ?? "";
-
-    const isExpectedResult = result.success === testCase.expectValid;
-
-    const isExpectedErrorPath =
-      testCase.expectValid || firstPath === testCase.expectErrorPath;
-
-    const isExpectedErrorMessage =
-      testCase.expectValid ||
-      testCase.expectErrorMessage === undefined ||
-      firstMessage === testCase.expectErrorMessage;
-
-    return {
-      id: testCase.id,
-      label: testCase.label,
-      expected: testCase.expectValid ? "valid" : "invalid",
-      actual: result.success ? "valid" : "invalid",
-      ok: isExpectedResult && isExpectedErrorPath && isExpectedErrorMessage,
-      firstErrorPath: firstPath,
-      firstErrorMessage: firstMessage,
-    };
-  });
-};
-
 type ValidRecordValidationCase = {
   id: string;
   label: string;
@@ -354,53 +313,3 @@ export const createRecordValidationCases = (): RecordValidationCase[] => [
     expectErrorMessage: "SPO2は100以下",
   },
 ];
-
-type RecordValidationResult = {
-  id: string;
-  label: string;
-  expected: "valid" | "invalid";
-  actual: "valid" | "invalid";
-  ok: boolean;
-  firstErrorPath: string;
-  firstErrorMessage: string;
-};
-
-export const runRecordValidationCases = (): RecordValidationResult[] => {
-  return createRecordValidationCases().map((testCase) => {
-    const result = recordSchema.safeParse(testCase.input);
-
-    const firstIssue = result.success ? undefined : result.error.issues[0];
-    const firstPath = (firstIssue?.path ?? []).join(".");
-    const firstMessage = firstIssue?.message ?? "";
-
-    const isExpectedResult = result.success === testCase.expectValid;
-
-    const isExpectedErrorPath =
-      testCase.expectValid || firstPath === testCase.expectErrorPath;
-
-    const isExpectedErrorMessage =
-      testCase.expectValid ||
-      testCase.expectErrorMessage === undefined ||
-      firstMessage === testCase.expectErrorMessage;
-
-    return {
-      id: testCase.id,
-      label: testCase.label,
-      expected: testCase.expectValid ? "valid" : "invalid",
-      actual: result.success ? "valid" : "invalid",
-      ok: isExpectedResult && isExpectedErrorPath && isExpectedErrorMessage,
-      firstErrorPath: firstPath,
-      firstErrorMessage: firstMessage,
-    };
-  });
-};
-
-// ブラウザのコンソールから叩けるようにする（安全ガード付き）
-if (import.meta.env?.DEV && typeof window !== "undefined") {
-  const devWindow = window as typeof window & {
-    runPatientValidationCases: typeof runPatientValidationCases;
-    runRecordValidationCases: typeof runRecordValidationCases;
-  };
-  devWindow.runPatientValidationCases = runPatientValidationCases;
-  devWindow.runRecordValidationCases = runRecordValidationCases;
-}
